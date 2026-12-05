@@ -93,7 +93,10 @@ public:
     }
 };
 
+void AddSC_pocket_portal_teleporter();
+
 void Addmod_pocket_portalScripts()
 {
     new pocket_portal();
+    AddSC_pocket_portal_teleporter();
 }

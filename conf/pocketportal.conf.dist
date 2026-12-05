@@ -23,4 +23,11 @@ PocketPortal.Cooldown = 3
 
 Portal.NpcDuration = 30
 
+#
+#    PocketPortal.MenuFile
+#        Description: The YAML file that holds every A.R.T.H.A.S menu page and teleport. A plain file name is looked up in configs/modules; a full path is used as is. Start from pocketportal_menu.yml.dist (format described at its top). Read at startup and on .reload config; if the file is missing or broken at a reload, the previous menu stays.
+#        Default:     "pocketportal_menu.yml"
+
+PocketPortal.MenuFile = "pocketportal_menu.yml"
+
 ##################################################################################################################
