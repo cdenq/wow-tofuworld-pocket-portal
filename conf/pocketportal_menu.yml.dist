@@ -5,7 +5,7 @@
 #   Teleport:  "Label": [map, x, y, z, orientation]          icon 2 (flight marker)
 #              "Label": [map, x, y, z, orientation, icon]    any icon 0 to 20 except 14 and 15 (8 tabard, 9 crossed swords)
 #   Submenu:   "Label":                                      then its buttons, indented under it; icon 4 (cogwheel)
-# Back (icon 7) is added at the bottom of every submenu page and returns one level up. Do not write it.
+# Back (icon 0, the plain chat bubble) is added at the bottom of every submenu page and returns one level up. Do not write it.
 # Put every label in double quotes. Indent with spaces, never tabs. At most 32 buttons on the top page and 31 on any other.
 # Coordinates: stand on the spot in game and type .gps (map is "Map:", orientation is "Orientation:").
 

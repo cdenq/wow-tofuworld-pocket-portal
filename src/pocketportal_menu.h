@@ -13,7 +13,7 @@ namespace PocketPortalMenu
 {
     constexpr std::uint32_t ICON_PAGE = 4;          // GOSSIP_ICON_INTERACT_1, cogwheel: opens a page
     constexpr std::uint32_t ICON_TELEPORT = 2;      // GOSSIP_ICON_TAXI, flight marker: default for a teleport
-    constexpr std::uint32_t ICON_BACK = 7;          // GOSSIP_ICON_TALK, chat bubble with dots
+    constexpr std::uint32_t ICON_BACK = 0;          // GOSSIP_ICON_CHAT, plain chat bubble (every Back on GM Island)
     constexpr std::uint32_t MAX_ICON = 20;          // GOSSIP_ICON_CHAT_20; 14 and 15 are invalid
     constexpr std::size_t MAX_ROOT_BUTTONS = 32;    // GOSSIP_MAX_MENU_ITEMS
     constexpr std::size_t MAX_PAGE_BUTTONS = 31;    // GOSSIP_MAX_MENU_ITEMS minus Back
