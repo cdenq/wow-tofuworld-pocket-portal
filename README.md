@@ -15,6 +15,7 @@ Changes from upstream:
 - Per-player cooldown (`PocketPortal.Cooldown`, default 3 seconds), stored on each player, instead of one cooldown shared by the whole server.
 - Despawn time (`Portal.NpcDuration`) is now separate from the cooldown; 30 seconds in the shipped conf (the code falls back to 15 if the key is missing). A new use despawns the player's previous teleporter.
 - The script handles every use (blocked, on cooldown, disabled, or success), so the item's own on-use spell never casts.
+- On a gunship, zeppelin, or boat the item opens the destination menu itself and summons nobody: the 3.3.5a client crashes when A.R.T.H.A.S is created as a passenger of a moving ship.
 - IDs moved into the Tofu custom range: item 900000, creature 900000, greeting npc_text 900013.
 - The item is Bind-on-Account, cannot be sold (SellPrice 0), and is not sold by any vendor; players get it from the starting kit.
 - Removed the SmartAI "despawn closest creature" row (it could despawn another player's teleporter) and the dance emote that never worked; fixed the "Wilderness 3" menu label.

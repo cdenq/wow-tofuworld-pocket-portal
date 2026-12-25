@@ -1,6 +1,7 @@
 /* Tofu Worldview: A.R.T.H.A.S <Teleporter> (creature 900000, ScriptName npc_tofu_pocket_portal).
  * Every menu page and teleport comes from pocketportal_menu.yml in configs/modules (conf key PocketPortal.MenuFile), read at startup and again on .reload config, so menus change without a rebuild or restart.
  * A list value [map, x, y, z, orientation(, icon)] is a teleport button; a nested list or mapping is a submenu (cogwheel icon). Back is added as the last button of every page except the top one and returns one level up.
+ * On a ship the Pocket Portal item opens the same menu itself (pocketportal.cpp), so the menu functions take the GUID the clicks come back to, not a creature.
  * If the file is missing or broken at a reload, the previous menu stays; at startup the NPC then shows only its greeting.
  */
 
@@ -14,6 +15,7 @@
 #include "ScriptedGossip.h"
 #include "WorldScript.h"
 
+#include "pocketportal.h"
 #include "pocketportal_menu.h"
 
 #include <fstream>
@@ -86,7 +88,7 @@ namespace
     }
 
     // index -1 is the top page.
-    void SendPage(Player* player, Creature* creature, PocketPortalMenu::Tree const* tree, int32 index)
+    void SendPage(Player* player, ObjectGuid source, PocketPortalMenu::Tree const* tree, int32 index)
     {
         ClearGossipMenuFor(player);
 
@@ -108,8 +110,43 @@ namespace
             }
         }
 
-        SendGossipMenuFor(player, GREETING_TEXT, creature->GetGUID());
+        SendGossipMenuFor(player, GREETING_TEXT, source);
     }
+}
+
+void PocketPortal::OpenMenu(Player* player, ObjectGuid source)
+{
+    auto tree = GetMenu();
+    SendPage(player, source, tree.get(), -1);
+}
+
+void PocketPortal::SelectOption(Player* player, ObjectGuid source, uint32 sender, uint32 action)
+{
+    auto tree = GetMenu();
+    if (!tree)
+    {
+        CloseGossipMenuFor(player);
+        return;
+    }
+
+    // A menu opened before a .reload config carries the old generation; its indexes may now point elsewhere, so start over at the top.
+    if (sender != tree->generation || action < ACTION_NODE_BASE || action - ACTION_NODE_BASE >= tree->nodes.size())
+    {
+        SendPage(player, source, tree.get(), -1);
+        return;
+    }
+
+    uint32 const index = action - ACTION_NODE_BASE;
+    PocketPortalMenu::Node const& node = tree->nodes[index];
+    if (!node.teleport)
+    {
+        SendPage(player, source, tree.get(), int32(index));
+        return;
+    }
+
+    CloseGossipMenuFor(player);
+    if (!player->TeleportTo(node.mapId, node.x, node.y, node.z, node.o))
+        LOG_WARN("module", "PocketPortal: teleport '{}' to map {} ({}, {}, {}) failed for {}.", node.path, node.mapId, node.x, node.y, node.z, player->GetName());
 }
 
 class npc_tofu_pocket_portal : public CreatureScript
@@ -120,38 +157,13 @@ public:
     bool OnGossipHello(Player* player, Creature* creature) override
     {
         player->TalkedToCreature(creature->GetEntry(), creature->GetGUID());
-        auto tree = GetMenu();
-        SendPage(player, creature, tree.get(), -1);
+        PocketPortal::OpenMenu(player, creature->GetGUID());
         return true;
     }
 
     bool OnGossipSelect(Player* player, Creature* creature, uint32 sender, uint32 action) override
     {
-        auto tree = GetMenu();
-        if (!tree)
-        {
-            CloseGossipMenuFor(player);
-            return true;
-        }
-
-        // A menu opened before a .reload config carries the old generation; its indexes may now point elsewhere, so start over at the top.
-        if (sender != tree->generation || action < ACTION_NODE_BASE || action - ACTION_NODE_BASE >= tree->nodes.size())
-        {
-            SendPage(player, creature, tree.get(), -1);
-            return true;
-        }
-
-        uint32 const index = action - ACTION_NODE_BASE;
-        PocketPortalMenu::Node const& node = tree->nodes[index];
-        if (!node.teleport)
-        {
-            SendPage(player, creature, tree.get(), int32(index));
-            return true;
-        }
-
-        CloseGossipMenuFor(player);
-        if (!player->TeleportTo(node.mapId, node.x, node.y, node.z, node.o))
-            LOG_WARN("module", "PocketPortal: teleport '{}' to map {} ({}, {}, {}) failed for {}.", node.path, node.mapId, node.x, node.y, node.z, player->GetName());
+        PocketPortal::SelectOption(player, creature->GetGUID(), sender, action);
         return true;
     }
 };
