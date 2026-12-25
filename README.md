@@ -13,12 +13,11 @@ Now with more apples.
 
 Changes from upstream:
 - Per-player cooldown (`PocketPortal.Cooldown`, default 3 seconds), stored on each player, instead of one cooldown shared by the whole server.
-- Despawn time (`Portal.NpcDuration`) is now separate from the cooldown; 30 seconds in the shipped conf (the code falls back to 15 if the key is missing). A new use despawns the player's previous teleporter.
 - The script handles every use (blocked, on cooldown, disabled, or success), so the item's own on-use spell never casts.
-- On a gunship, zeppelin, or boat the item opens the destination menu itself and summons nobody: the 3.3.5a client crashes when A.R.T.H.A.S is created as a passenger of a moving ship.
+- The item opens the destination menu itself and summons nobody (upstream summons a teleporter NPC). The 3.3.5a client can crash when a creature is created as a passenger of a moving ship. A.R.T.H.A.S is only a placed NPC (GM Island) with the same menu; there is no `Portal.NpcDuration` key.
 - IDs moved into the Tofu custom range: item 900000, creature 900000, greeting npc_text 900013.
 - The item is Bind-on-Account, cannot be sold (SellPrice 0), and is not sold by any vendor; players get it from the starting kit.
-- Removed the SmartAI "despawn closest creature" row (it could despawn another player's teleporter) and the dance emote that never worked; fixed the "Wilderness 3" menu label.
+- Removed the SmartAI "despawn closest creature" row and the dance emote that never worked; fixed the "Wilderness 3" menu label.
 - Menus come from a YAML file, not the database (2026-12-05): A.R.T.H.A.S (ScriptName `npc_tofu_pocket_portal`) builds every page from `configs/modules/pocketportal_menu.yml` (conf `PocketPortal.MenuFile`), read at startup and on `.reload config`. Each button is `"Label": [map, x, y, z, orientation]` (teleport, optional 6th value = icon) or `"Label":` with its buttons indented under it (submenu); Back is added to every submenu page. Format and the full shipped menu: `conf/pocketportal_menu.yml.dist`. The parser uses the core's header-only fkYAML (`deps/fkYAML`), whose include path `mod-pocket-portal.cmake` adds. The module SQL deletes the old gossip menus and SmartAI rows.
 - Shipped menu: Guild Hub, Cities, and Miscellaneous first; Easter Egg Zones; a Starter Zones page under Miscellaneous that teleports to each race's new-character spawn point (the Death Knight start is left out); Gurubashi Arena last, teleporting to the arena floor (free-for-all PvP); icons: cogwheel opens a page, flight marker teleports, crossed swords teleports to a dungeon or raid, tabard is the Guild Hub, chat bubble with dots is Back.
 

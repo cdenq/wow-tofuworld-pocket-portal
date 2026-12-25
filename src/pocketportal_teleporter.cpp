@@ -1,7 +1,7 @@
 /* Tofu Worldview: A.R.T.H.A.S <Teleporter> (creature 900000, ScriptName npc_tofu_pocket_portal).
  * Every menu page and teleport comes from pocketportal_menu.yml in configs/modules (conf key PocketPortal.MenuFile), read at startup and again on .reload config, so menus change without a rebuild or restart.
  * A list value [map, x, y, z, orientation(, icon)] is a teleport button; a nested list or mapping is a submenu (cogwheel icon). Back is added as the last button of every page except the top one and returns one level up.
- * On a ship the Pocket Portal item opens the same menu itself (pocketportal.cpp), so the menu functions take the GUID the clicks come back to, not a creature.
+ * He stands on GM Island. The Pocket Portal item opens the same menu itself (pocketportal.cpp), so the menu functions take the GUID the clicks come back to, not a creature.
  * If the file is missing or broken at a reload, the previous menu stays; at startup the NPC then shows only its greeting.
  */
 

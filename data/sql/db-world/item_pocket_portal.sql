@@ -4,7 +4,7 @@
 -- What it changes: item 900000 "Pocket Portal" (Heirloom quality, Bind-on-Account, cannot be sold or bought), teleporter NPC 900000 "A.R.T.H.A.S" <Teleporter> with ScriptName npc_tofu_pocket_portal and greeting npc_text 900013, and the removal of the NPC's old database menus (gossip_menu and gossip_menu_option 900000 to 900026, its SmartAI rows).
 -- Since 2026-12-05 every menu page and teleport is built by the C++ script from configs/modules/pocketportal_menu.yml (conf PocketPortal.MenuFile; format in conf/pocketportal_menu.yml.dist), so this file holds no menus.
 -- Target schema: acore_world (module SQL, applied by the worldserver updater with state MODULE).
--- Restart: worldserver restart; players delete the client Cache folder only after a name or npc_text change.
+-- Restart: worldserver restart; players need a cleared client Cache only after an item, name, or npc_text change.
 -- Tofu changes from upstream: NPC renamed from "Jeffery" to "A.R.T.H.A.S" <Teleporter>; IDs moved from item 701002, creature 128, menus 92000 and 1200000 into the Tofu custom range; not sold by any vendor; SellPrice 0 and BuyPrice 0; spellcategory_1 cleared; menus moved from gossip_menu_option and SmartAI to the YAML file read by the script.
 -- Re-runnable: every insert is preceded by a delete of the same keys.
 -- Check:
@@ -32,7 +32,7 @@ DELETE FROM `npc_vendor` WHERE `item` = @ITEMENTRY;
 -- --------------------------------------------------------------------------------------
 DELETE FROM `item_template` WHERE `entry` = @ITEMENTRY;
 INSERT INTO `item_template` (`entry`, `class`, `subclass`, `name`, `displayid`, `Quality`, `Flags`, `BuyCount`, `BuyPrice`, `SellPrice`, `InventoryType`, `AllowableClass`, `AllowableRace`, `ItemLevel`, `RequiredLevel`, `maxcount`, `stackable`, `spellid_1`, `spelltrigger_1`, `spellcharges_1`, `spellcooldown_1`, `spellcategory_1`, `spellcategorycooldown_1`, `bonding`, `description`, `Material`, `ScriptName`, `VerifiedBuild`) VALUES
-(@ITEMENTRY, 0, 0, @NAME, 28862, @QUALITY, @FLAGS, 1, 0, 0, 0, -1, -1, 1, 0, 1, 1, @SPELL, 0, 0, -1, 0, -1, 1, 'Summons A.R.T.H.A.S, which can take you almost anywhere.', -1, @SCRIPTNAME, 12340);
+(@ITEMENTRY, 0, 0, @NAME, 28862, @QUALITY, @FLAGS, 1, 0, 0, 0, -1, -1, 1, 0, 1, 1, @SPELL, 0, 0, -1, 0, -1, 1, 'This humming stone remembers every road in Azeroth, and a few beyond it.', -1, @SCRIPTNAME, 12340);
 
 SET @ENTRY       := 900000;
 SET @NAME_NPC    := 'A.R.T.H.A.S';
