@@ -23,4 +23,18 @@ PocketPortal.Cooldown = 3
 
 PocketPortal.MenuFile = "pocketportal_menu.yml"
 
+#
+#    PocketPortal.HubLabel
+#        Description: The button on the menu's top page that leads to the Guild Hub, exactly as it is written in the menu file. While a character stands where that button leads, having been teleported there, the button reads "Original Location" and takes it back to where it was. Point the button somewhere else and the way back moves with it. A Wayfarer (mod-challenge-modes) gets only this button.
+#        Default:     "Guild Hub"
+
+PocketPortal.HubLabel = "Guild Hub"
+
+#
+#    PocketPortal.HubRange
+#        Description: How many yards around that spot count as the Guild Hub. A character farther away has left, and its original location is forgotten.
+#        Default:     300
+
+PocketPortal.HubRange = 300
+
 ##################################################################################################################

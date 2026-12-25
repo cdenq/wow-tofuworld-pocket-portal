@@ -92,9 +92,11 @@ public:
 };
 
 void AddSC_pocket_portal_teleporter();
+void AddSC_pocket_portal_return();
 
 void Addmod_pocket_portalScripts()
 {
     new pocket_portal();
     AddSC_pocket_portal_teleporter();
+    AddSC_pocket_portal_return();
 }

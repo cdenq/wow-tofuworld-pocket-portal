@@ -1,10 +1,11 @@
-/* Tofu Worldview: what the Pocket Portal item (pocketportal.cpp) and A.R.T.H.A.S (pocketportal_teleporter.cpp) share. */
+/* Tofu Worldview: what the Pocket Portal item (pocketportal.cpp), A.R.T.H.A.S (pocketportal_teleporter.cpp), and the way back from the hub (pocketportal_return.cpp) share. mod-tofu-innkeeper uses IsClosedTo. */
 
 #ifndef TOFU_POCKETPORTAL_H
 #define TOFU_POCKETPORTAL_H
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 
 class Player;
 
@@ -18,6 +19,22 @@ namespace PocketPortal
 
     // Handles a click in the menu: opens a page or teleports.
     void SelectOption(Player* player, ObjectGuid source, uint32 sender, uint32 action);
+
+    // The Guild Hub: where the menu's button of that name leads (conf PocketPortal.HubLabel). known is false when the menu has no such button.
+    struct Hub
+    {
+        bool known = false;
+        WorldLocation spot;
+    };
+    Hub GetHub();
+
+    // The character stands at the hub and the spot it came from is kept, and the teleport back to it.
+    bool HasReturn(Player* player);
+    void GoBack(Player* player);
+
+    // Challenges (mod-challenge-modes): an Exiled character may not be taken to this place (GM Island), and a Wayfarer's portal leads only to the hub and back.
+    bool IsClosedTo(Player* player, uint32 mapId, float x, float y, float z);
+    bool IsWayfarer(Player* player);
 }
 
 #endif

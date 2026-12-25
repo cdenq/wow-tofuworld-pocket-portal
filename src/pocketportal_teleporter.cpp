@@ -2,6 +2,7 @@
  * Every menu page and teleport comes from pocketportal_menu.yml in configs/modules (conf key PocketPortal.MenuFile), read at startup and again on .reload config, so menus change without a rebuild or restart.
  * A list value [map, x, y, z, orientation(, icon)] is a teleport button; a nested list or mapping is a submenu (cogwheel icon). Back is added as the last button of every page except the top one and returns one level up.
  * He stands on GM Island. The Pocket Portal item opens the same menu itself (pocketportal.cpp), so the menu functions take the GUID the clicks come back to, not a creature.
+ * The hub button (conf PocketPortal.HubLabel) reads Original Location while the character stands at the hub it was teleported to (pocketportal_return.cpp). A Wayfarer sees that button alone, an Exiled character none that leads to GM Island, and the greeting says why.
  * If the file is missing or broken at a reload, the previous menu stays; at startup the NPC then shows only its greeting.
  */
 
@@ -27,14 +28,20 @@
 namespace
 {
     constexpr uint32 GREETING_TEXT = 900013;    // npc_text "Arcane Robotic Teleportation & Hyperspace Access System: ONLINE." (module SQL)
+    constexpr uint32 WAYFARER_TEXT = 900246;    // sworn to travel the world: the hub and back only
+    constexpr uint32 EXILED_TEXT = 900247;      // banned from GM Island: every other button is still there
+    constexpr uint32 NOWHERE_TEXT = 900248;     // both of them: no button is left
     constexpr uint32 ACTION_ROOT = 1;
+    constexpr uint32 ACTION_RETURN = 2;
     constexpr uint32 ACTION_NODE_BASE = 100;
     constexpr char const* BACK_LABEL = "Back";
+    constexpr char const* RETURN_LABEL = "Original Location";
 
     // The live tree. Readers copy the shared pointer under the lock, then read the immutable tree without it, so a reload never changes a tree a gossip handler is using.
     std::mutex sMenuLock;
     std::shared_ptr<PocketPortalMenu::Tree const> sMenu;
     uint32 sGeneration = 0;
+    PocketPortal::Hub sHub;
 
     std::shared_ptr<PocketPortalMenu::Tree const> GetMenu()
     {
@@ -73,6 +80,19 @@ namespace
             return;
         }
 
+        std::string const hubLabel = sConfigMgr->GetOption<std::string>("PocketPortal.HubLabel", "Guild Hub");
+        PocketPortal::Hub hub;
+        for (uint32 child : tree->rootChildren)
+        {
+            PocketPortalMenu::Node const& node = tree->nodes[child];
+            if (hub.known || !node.teleport || node.label != hubLabel)
+                continue;
+            hub.known = true;
+            hub.spot = WorldLocation(node.mapId, node.x, node.y, node.z, node.o);
+        }
+        if (!hub.known)
+            LOG_WARN("module", "PocketPortal: {}: no teleport named \"{}\" on the top page (conf PocketPortal.HubLabel), so nobody is offered Original Location and a Wayfarer has no destination.", path, hubLabel);
+
         uint32 teleports = 0;
         for (PocketPortalMenu::Node const& node : tree->nodes)
             if (node.teleport)
@@ -82,15 +102,39 @@ namespace
             std::lock_guard<std::mutex> guard(sMenuLock);
             tree->generation = ++sGeneration;
             sMenu = tree;
+            sHub = hub;
         }
 
         LOG_INFO("module", "PocketPortal: {} menu from {}: {} entries ({} teleports, {} submenus, {} on the top page), {} warning(s).", reload ? "reloaded" : "loaded", path, tree->nodes.size(), teleports, tree->nodes.size() - teleports, tree->rootChildren.size(), warnings.size());
+    }
+
+    bool IsHub(PocketPortalMenu::Node const& node, PocketPortal::Hub const& hub)
+    {
+        return hub.known && node.teleport && node.mapId == hub.spot.GetMapId() && node.x == hub.spot.GetPositionX() && node.y == hub.spot.GetPositionY() && node.z == hub.spot.GetPositionZ();
+    }
+
+    // Whether the character's challenges leave it this button.
+    bool IsOpenTo(Player* player, PocketPortalMenu::Node const& node, PocketPortal::Hub const& hub)
+    {
+        if (PocketPortal::IsWayfarer(player) && !IsHub(node, hub))
+            return false;
+        return !node.teleport || !PocketPortal::IsClosedTo(player, node.mapId, node.x, node.y, node.z);
     }
 
     // index -1 is the top page.
     void SendPage(Player* player, ObjectGuid source, PocketPortalMenu::Tree const* tree, int32 index)
     {
         ClearGossipMenuFor(player);
+
+        PocketPortal::Hub const hub = PocketPortal::GetHub();
+        bool const wayfarer = PocketPortal::IsWayfarer(player);
+        bool const hubClosed = hub.known && PocketPortal::IsClosedTo(player, hub.spot.GetMapId(), hub.spot.GetPositionX(), hub.spot.GetPositionY(), hub.spot.GetPositionZ());
+        bool const canReturn = PocketPortal::HasReturn(player);
+        uint32 text = GREETING_TEXT;
+        if (wayfarer)
+            text = hubClosed && !canReturn ? NOWHERE_TEXT : WAYFARER_TEXT;
+        else if (hubClosed)
+            text = EXILED_TEXT;
 
         if (tree)
         {
@@ -100,6 +144,13 @@ namespace
             for (uint32 child : children)
             {
                 PocketPortalMenu::Node const& c = tree->nodes[child];
+                if (canReturn && index < 0 && IsHub(c, hub))
+                {
+                    AddGossipItemFor(player, c.icon, RETURN_LABEL, sender, ACTION_RETURN);
+                    continue;
+                }
+                if (!IsOpenTo(player, c, hub))
+                    continue;
                 AddGossipItemFor(player, c.icon, c.label, sender, ACTION_NODE_BASE + child);
             }
 
@@ -110,8 +161,14 @@ namespace
             }
         }
 
-        SendGossipMenuFor(player, GREETING_TEXT, source);
+        SendGossipMenuFor(player, text, source);
     }
+}
+
+PocketPortal::Hub PocketPortal::GetHub()
+{
+    std::lock_guard<std::mutex> guard(sMenuLock);
+    return sHub;
 }
 
 void PocketPortal::OpenMenu(Player* player, ObjectGuid source)
@@ -129,6 +186,14 @@ void PocketPortal::SelectOption(Player* player, ObjectGuid source, uint32 sender
         return;
     }
 
+    if (action == ACTION_RETURN)
+    {
+        CloseGossipMenuFor(player);
+        if (HasReturn(player))
+            GoBack(player);
+        return;
+    }
+
     // A menu opened before a .reload config carries the old generation; its indexes may now point elsewhere, so start over at the top.
     if (sender != tree->generation || action < ACTION_NODE_BASE || action - ACTION_NODE_BASE >= tree->nodes.size())
     {
@@ -138,6 +203,11 @@ void PocketPortal::SelectOption(Player* player, ObjectGuid source, uint32 sender
 
     uint32 const index = action - ACTION_NODE_BASE;
     PocketPortalMenu::Node const& node = tree->nodes[index];
+    if (!IsOpenTo(player, node, GetHub())) // taken a challenge while the menu was open
+    {
+        SendPage(player, source, tree.get(), -1);
+        return;
+    }
     if (!node.teleport)
     {
         SendPage(player, source, tree.get(), int32(index));
