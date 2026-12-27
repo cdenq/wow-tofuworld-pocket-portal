@@ -1,4 +1,4 @@
-/* Tofu Worldview: the way back from the Guild Hub (Chris, 2026-12-25).
+/* Tofu Worldview: the way back from the Guild Hub.
  * The hub is wherever the menu's Guild Hub button leads (conf PocketPortal.HubLabel, PocketPortal.HubRange), so moving that button moves all of this with it.
  * - Whatever teleports a character to the hub (the Pocket Portal, Kreemo, a hearthstone, a summons), the spot it leaves is kept. On the hub the menu then offers Original Location instead of the hub.
  * - Leaving the hub in any way, Original Location included, forgets the spot.
