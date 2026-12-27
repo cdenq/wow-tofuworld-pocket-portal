@@ -10,7 +10,7 @@ Fork of [mod-pocket-portal](https://github.com/azerothcore/mod-pocket-portal) by
 
 ## Install
 
-Clone into `modules/` of your AzerothCore source, re-run CMake, and rebuild. Copy `conf/pocketportal.conf.dist` to `pocketportal.conf` and `conf/pocketportal_menu.yml.dist` to `pocketportal_menu.yml`.
+Clone into your AzerothCore source: `git clone https://github.com/Tofu-Worldview-AzerothCore/mod-tofu-pocket-portal modules/mod-pocket-portal`, re-run CMake, and rebuild. Copy `conf/pocketportal.conf.dist` to `pocketportal.conf` and `conf/pocketportal_menu.yml.dist` to `pocketportal_menu.yml`.
 
 Requires the Tofu client patch for the item to be right-clicked.
 
